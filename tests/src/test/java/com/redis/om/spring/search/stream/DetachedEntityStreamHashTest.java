@@ -27,7 +27,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.exceptions.JedisDataException;
 import redis.clients.jedis.search.FTCreateParams;
@@ -62,8 +62,8 @@ public class DetachedEntityStreamHashTest extends AbstractBaseEnhancedRedisTest 
 
   @BeforeEach
   void beforeEach() {
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
 
     // Drop the index if it exists from a previous run.
     try {

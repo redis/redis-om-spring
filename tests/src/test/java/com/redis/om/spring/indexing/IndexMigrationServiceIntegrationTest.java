@@ -13,7 +13,7 @@ import com.redis.om.spring.annotations.Document;
 import com.redis.om.spring.annotations.Indexed;
 
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.exceptions.JedisDataException;
 import java.util.Objects;
@@ -38,9 +38,9 @@ public class IndexMigrationServiceIntegrationTest extends AbstractBaseDocumentTe
 
     @BeforeEach
     void setup() throws InterruptedException {
-        // Create JedisPooled manually
-        jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()),
-            jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort());
+        // Create RedisClient manually
+        jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()))
+            .hostAndPort(jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
 
         // Ensure clean state
         if (indexer.indexExistsFor(MigrationIntegrationEntity.class)) {

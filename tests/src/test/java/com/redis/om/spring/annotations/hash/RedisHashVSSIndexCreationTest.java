@@ -13,7 +13,7 @@ import com.redis.om.spring.AbstractBaseEnhancedRedisTest;
 import com.redis.om.spring.fixtures.hash.model.HashWithVectors;
 import com.redis.om.spring.fixtures.hash.repository.HashWithVectorsRepository;
 
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.args.SortingOrder;
 import redis.clients.jedis.search.Document;
@@ -35,8 +35,8 @@ class RedisHashVSSIndexCreationTest extends AbstractBaseEnhancedRedisTest {
     repository.save(HashWithVectors.of("aaaabaaa", "aaaabaaa", "aaaabaaa", "aaaabaaa"));
     repository.save(HashWithVectors.of("aaaaabaa", "aaaaabaa", "aaaaabaa", "aaaaabaa"));
 
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
   }
 
   @Test

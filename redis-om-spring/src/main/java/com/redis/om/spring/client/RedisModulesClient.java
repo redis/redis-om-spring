@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.springframework.data.redis.connection.RedisNode;
 import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.jedis.JedisClientConfiguration;
@@ -176,12 +177,13 @@ public class RedisModulesClient {
       var sentinelPassword = sentinelConfiguration.getSentinelPassword();
       var username = sentinelConfiguration.getUsername();
       var masterClientConfig = createClientConfig(jedisConnectionFactory.getDatabase(), username, password,
-          jedisConnectionFactory.getClientConfiguration());
+          jedisConnectionFactory.getClientConfiguration(), RedisProtocol.RESP2);
       var sentinelClientConfig = createClientConfig(jedisConnectionFactory.getDatabase(), username, sentinelPassword,
-          jedisConnectionFactory.getClientConfiguration());
+          jedisConnectionFactory.getClientConfiguration(), null);
       logger.info("Modules Client connecting in Sentinel mode, master: " + master);
 
-      return new JedisSentineled(master, masterClientConfig, sentinels, sentinelClientConfig);
+      return RedisSentinelClient.builder().masterName(master).clientConfig(masterClientConfig).sentinels(sentinels)
+          .sentinelClientConfig(sentinelClientConfig).build();
 
     } else {
       //
@@ -192,12 +194,14 @@ public class RedisModulesClient {
       var standaloneConfig = jedisConnectionFactory.getStandaloneConfiguration();
       var username = standaloneConfig != null ? standaloneConfig.getUsername() : null;
       var password = standaloneConfig != null ? standaloneConfig.getPassword() : null;
-      var jedisClientConfig = createClientConfig(jedisConnectionFactory.getDatabase(), username, password, cc);
+      var jedisClientConfig = createClientConfig(jedisConnectionFactory.getDatabase(), username, password, cc,
+          RedisProtocol.RESP2);
 
       logger.info("Modules Client connecting with standalone pool");
 
-      return new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), hostAndPort,
-          jedisClientConfig);
+      GenericObjectPoolConfig<Connection> poolConfig = Objects.requireNonNull(jedisConnectionFactory.getPoolConfig());
+      return RedisClient.builder().poolConfig(poolConfig).hostAndPort(hostAndPort).clientConfig(jedisClientConfig)
+          .build();
     }
   }
 
@@ -226,7 +230,7 @@ public class RedisModulesClient {
    * Unlike {@link #getJedis()}, this does not depend on unwrapping a raw {@code Jedis} out of
    * Spring Data Redis's native connection - a mapping that can fail depending on the Spring Data
    * Redis version in use (e.g. {@code JedisConnectionFactory#useUnifiedJedis}). The client's own
-   * {@link UnifiedJedis} is always either a {@code JedisPooled} or {@code JedisSentineled}
+   * {@link UnifiedJedis} is always either a {@code RedisClient} or {@code RedisSentinelClient}
    * instance, both of which return a {@link Pipeline} from {@code pipelined()}, so this is safe
    * in both standalone and Sentinel mode.
    *
@@ -277,7 +281,7 @@ public class RedisModulesClient {
   }
 
   private JedisClientConfig createClientConfig(int database, @Nullable String username, RedisPassword password,
-      JedisClientConfiguration clientConfiguration) {
+      JedisClientConfiguration clientConfiguration, @Nullable RedisProtocol protocol) {
 
     DefaultJedisClientConfig.Builder jedisConfigBuilder = DefaultJedisClientConfig.builder();
 
@@ -285,6 +289,11 @@ public class RedisModulesClient {
     jedisConfigBuilder.connectionTimeoutMillis(Math.toIntExact(clientConfiguration.getConnectTimeout().toMillis()));
     jedisConfigBuilder.socketTimeoutMillis(Math.toIntExact(clientConfiguration.getReadTimeout().toMillis()));
     jedisConfigBuilder.database(database);
+    // Data nodes are pinned to RESP2: Jedis 8 negotiates RESP3 when no protocol is set, and its
+    // binary FT.SEARCH (used by the enhanced hash repositories) only supports RESP2.
+    if (protocol != null) {
+      jedisConfigBuilder.protocol(protocol);
+    }
 
     jedisConfigBuilder.clientSetInfoConfig(ClientSetInfoConfig.withLibNameSuffix(
         "redis-om-spring_v" + RedisOMProperties.ROMS_VERSION));
