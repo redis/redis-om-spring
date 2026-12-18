@@ -16,7 +16,7 @@ import com.redis.om.spring.fixtures.document.model.TextContent;
 import com.redis.om.spring.fixtures.document.model.TextContent$;
 import com.redis.om.spring.fixtures.document.repository.TextContentRepository;
 
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 
 /**
@@ -50,8 +50,8 @@ class WildcardSearchTest extends AbstractBaseDocumentTest {
       textContentRepository.save(TextContent.of("GoogleInc", "Sample content 5", "Technology"));
     }
 
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
   }
 
   /**

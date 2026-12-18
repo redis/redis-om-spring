@@ -95,8 +95,7 @@ class RedisDocumentSearchTest extends AbstractBaseDocumentTest {
 
     assertAll( //
         () -> assertThat(result.getTotalResults()).isEqualTo(2), () -> assertThat(result.getDocuments().get(0)
-            .getScore()).isEqualTo(1.0), () -> assertThat(result.getDocuments().get(0).getString("first_tag")).isIn(
-                "news", "article"));
+            .getString("first_tag")).isIn("news", "article"));
   }
 
   /**

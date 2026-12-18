@@ -14,7 +14,7 @@ import com.redis.om.spring.fixtures.hash.model.TestResultRedisModel;
 import com.redis.om.spring.fixtures.hash.repository.TestResultRedisRepository;
 import com.redis.om.spring.search.stream.EntityStream;
 
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 
 class DialectThreeTest extends AbstractBaseEnhancedRedisTest {
@@ -41,8 +41,8 @@ class DialectThreeTest extends AbstractBaseEnhancedRedisTest {
           "8_TNR290INP\\-WEE2024011124\\.xml", "ACCEPTED"));
     }
 
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
   }
 
   @Test

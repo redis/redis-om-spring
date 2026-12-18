@@ -31,7 +31,7 @@ import com.redis.om.spring.fixtures.document.model.NotNullAnnotated$;
 import com.redis.om.spring.fixtures.document.repository.*;
 import com.redis.om.spring.search.stream.EntityStream;
 
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.json.Path2;
 
@@ -146,8 +146,8 @@ class BasicRedisDocumentMappingTest extends AbstractBaseDocumentTest {
       notNullAnnotatedRepository.saveAll(entities);
     }
 
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
   }
 
   @Test

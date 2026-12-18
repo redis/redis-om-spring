@@ -16,7 +16,7 @@ import com.redis.om.spring.fixtures.document.model.TestResultRedisModel;
 import com.redis.om.spring.fixtures.document.model.TestResultRedisModel$;
 import com.redis.om.spring.fixtures.document.repository.TestResultRedisRepository;
 
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 
 class DialectSpaceFilterTest extends AbstractBaseDocumentTest {
@@ -43,8 +43,8 @@ class DialectSpaceFilterTest extends AbstractBaseDocumentTest {
           "ACCEPTED"));
     }
 
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
   }
 
   /**

@@ -35,7 +35,7 @@ import com.redis.om.spring.fixtures.hash.repository.*;
 import com.redis.om.spring.repository.query.QueryUtils;
 import com.redis.om.spring.search.stream.EntityStream;
 
-import redis.clients.jedis.JedisPooled;
+import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.UnifiedJedis;
 import redis.clients.jedis.search.aggr.AggregationResult;
 
@@ -78,8 +78,8 @@ class BasicRedisHashMappingTest extends AbstractBaseEnhancedRedisTest {
 
   @BeforeEach
   void createTestDataIfNeeded() {
-    jedis = new JedisPooled(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig()), jedisConnectionFactory
-        .getHostName(), jedisConnectionFactory.getPort());
+    jedis = RedisClient.builder().poolConfig(Objects.requireNonNull(jedisConnectionFactory.getPoolConfig())).hostAndPort(
+        jedisConnectionFactory.getHostName(), jedisConnectionFactory.getPort()).build();
 
     flushSearchIndexFor(Company.class);
     flushSearchIndexFor(Person.class);
