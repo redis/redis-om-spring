@@ -99,7 +99,8 @@ class CommandListenerTest extends AbstractBaseDocumentTest {
         final AggregationResult aggResult = searchOps.aggregate(aggBuilder);
         // Then
         assertNotNull(aggResult);
-        assertEquals(1, aggResult.getTotalResults());
+        // The reported total for FT.AGGREGATE without LIMIT varies by Redis version; the row count does not.
+        assertEquals(3, aggResult.getRows().size());
         assertEquals(1, testListener.aggregateStartedCount.get());
         assertEquals(1, testListener.aggregateFinishedCount.get());
         assertEquals(indexName, testListener.lastAggregateIndexName);
