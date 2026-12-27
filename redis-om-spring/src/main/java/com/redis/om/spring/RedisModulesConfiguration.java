@@ -660,11 +660,16 @@ public class RedisModulesConfiguration {
    * metadata, search results, and other frequently accessed data to improve
    * performance. It uses a concurrent map-based implementation suitable
    * for development and testing environments.
+   * <p>
+   * The bean is not a default candidate, so it does not disable the cache
+   * auto-configuration of Spring Boot or compete with a {@link CacheManager}
+   * defined by the application. It can still be looked up by name or injected
+   * with a qualifier.
    *
    * @return the cache manager instance for internal caching
    */
   @Bean(
-      name = "redisOMCacheManager"
+      name = "redisOMCacheManager", defaultCandidate = false
   )
   public CacheManager getCacheManager() {
     return new ConcurrentMapCacheManager();
